@@ -18,10 +18,10 @@ for required in (MD, REF):
 
 # Check every Markdown image reference before building.
 md_text = MD.read_text(encoding="utf-8")
-image_paths = re.findall(r"!\\[[^\\]]*\\]\\(([^)]+)\\)", md_text)
+image_paths = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", md_text)
 missing = [p for p in image_paths if not (BASE / p).exists()]
 if missing:
-    raise SystemExit("Missing image assets:\\n" + "\\n".join(missing))
+    raise SystemExit("Missing image assets:\n" + "\n".join(missing))
 
 pandoc = shutil.which("pandoc")
 if not pandoc:
@@ -48,7 +48,7 @@ with zipfile.ZipFile(OUT, "r") as zin:
     files = {name: zin.read(name) for name in zin.namelist()}
 
 for name, data in list(files.items()):
-    if not re.fullmatch(r"ppt/slides/slide\\d+\\.xml", name):
+    if not re.fullmatch(r"ppt/slides/slide\d+\.xml", name):
         continue
     root = etree.fromstring(data)
     for shape in root.xpath(".//p:sp", namespaces=NS):
